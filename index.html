@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playback • خطوة خطوة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--background,#f7f6f1);color:var(--foreground,#181e32)}
+#lab{--ink:#141c34;--blue:#2149d8;--muted:#505c73;--lemon:#dbfa58;--ice:#93bbff;--line:#d3d7df;--orange:#ff704f;--western:Rubik,"Trebuchet MS",sans-serif;--ar:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;--font:var(--western);--paper:#f8f7f1;background:var(--paper);color:var(--ink);container-type:inline-size;font:16px/1.5 var(--font);color-scheme:light;isolation:isolate}
+#lab:lang(ar){--font:var(--ar)}
+.shell{padding:0 clamp(16px,4.2cqw,48px);margin:auto;max-width:1010px}
+h1,h2,h3,p{margin:0}bdi{display:inline-block}button,summary,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{padding:0;border:none;background:none;display:inline-flex;align-items:center;gap:8px;justify-content:center;font-weight:700;line-height:1.34;transition:transform .18s,color .18s,background .18s;min-height:40px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #4384f9;outline-offset:3px}
+button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabled){transform:scale(.976)}button:disabled{opacity:.32;cursor:default}
+[hidden]{display:none!important}svg{display:block;overflow:visible}
+header,.navs,.row,.activity,.controls,.split,.kicker,.foot,.headings,.source,.numbers,.logo,.center,.progress,.lessonnav{display:flex;align-items:center}
+header,.row,.split,.foot{justify-content:space-between}
+header{padding:clamp(12px,1.9cqw,22px) 0;gap:8px}
+.logo{font:700 clamp(18px,3.1cqw,28px)/1 var(--western);letter-spacing:-.065em;gap:8px}.logo svg{width:1.21em}.logo i{color:var(--blue);font-style:normal}
+.navs{gap:9px}.capsule{border:1px solid #cad0da;font-size:14px;min-height:36px;padding:6px 12px;border-radius:10px}.capsule:hover,.capsule[aria-expanded=true]{background:#e1e8ff;color:var(--blue)}.capsule svg{width:17px}
+#lang{font:700 14px/1.4 var(--western),var(--ar);min-width:44px}.progress{gap:5px;direction:ltr}
+.progress button{height:14px;min-height:14px;flex:1;position:relative}
+.progress button:before{content:"";width:100%;height:5px;border-radius:4px;background:#d9deea}
+.progress button.done:before{background:#a3b6fb}.progress button.current:before,.progress button:hover:before{background:var(--blue)}
+.headings{gap:15px;padding:clamp(14px,2.05cqw,26px) 0 clamp(12px,2cqw,24px);justify-content:space-between}
+h1{font-size:clamp(23px,3.95cqw,39px);line-height:1.38;letter-spacing:-.04em;text-wrap:balance}
+:lang(ar) h1{font-size:clamp(21px,3.88cqw,37px);line-height:1.52;letter-spacing:0}
+.kicker,.source,.smallcaps{font:700 clamp(11px,1.61cqw,15px)/1.3 var(--western);letter-spacing:.025em;color:var(--blue)}
+.kicker{gap:10px;justify-content:flex-start;margin-bottom:6px;width:fit-content;direction:ltr}
+.count{font-family:Consolas,monospace;font-weight:600;color:#66718b}.kicker i{height:1px;width:17px;background:#a0a8bb}
+#buddy{width:clamp(70px,13cqw,129px);flex-shrink:0;pointer-events:none;transform:rotate(-6deg);transform-origin:50% 75%}
+#buddy .bob{animation:bob 4s ease-in-out infinite;transform-origin:center}#buddy .eyes{animation:blink 5.1s infinite;transform-origin:50px 35px}
+@keyframes bob{50%{transform:translateY(-3px) rotate(3deg)}}@keyframes blink{0%,86%,91%,100%{transform:scaleY(1)}88%{transform:scaleY(.06)}}
+.stage{position:relative;background:#111b37;border-radius:clamp(16px,2.5cqw,24px);padding:clamp(14px,2.6cqw,26px) clamp(13px,3.1cqw,34px);overflow:hidden;color:white;box-shadow:0 4px 0 #0c1430}
+.paper{position:absolute;inset:-12px;background-image:radial-gradient(#7793cb35 1px,transparent 1.3px);background-size:17px 17px;pointer-events:none;transition:transform .25s}
+.stage>*:not(.paper){position:relative}.source{color:#dbe7ff;font:600 clamp(12px,1.65cqw,16px)/1.4 var(--font);gap:7px}
+.source:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ice)}.source.actual:before{background:var(--lemon)}.source.extra:before{background:#ff9672}
+#repeat{color:#d5e1ff;min-height:31px;font-size:clamp(12px,1.55cqw,16px)}#repeat:hover{color:white}#repeat svg{width:17px}
+#plot{width:100%;max-width:790px;display:block;margin:0 auto;overflow:visible;font:700 20px var(--western);cursor:default;direction:ltr}
+#plot text{user-select:none;font-variant-numeric:tabular-nums}
+.numbers{display:flex;gap:2px;border-top:1px solid #ffffff32;padding-top:clamp(10px,1.7cqw,18px);margin:4px 0 0}
+.numbers>div{flex:1;display:flex;gap:clamp(7px,1.4cqw,16px);align-items:center;justify-content:center;line-height:1.25}
+.numbers>div+div{border-inline-start:1px solid #ffffff35}
+.numbers span{font-size:clamp(14px,1.9cqw,19px);color:#f0f4ff;font-weight:600}
+.numbers b{font:700 clamp(23px,3.6cqw,38px)/1.1 var(--western);letter-spacing:-.04em}
+.controls{gap:9px;justify-content:center;margin:21px auto 12px;flex-wrap:wrap}
+.act,.opt,.go,.prev{font-size:clamp(15px,1.9cqw,19px);border-radius:11px;padding:10px clamp(13px,2.55cqw,28px);min-height:45px}
+.act{color:white;background:var(--blue);box-shadow:0 3px 0 #112d8d}
+.act:hover{background:#113dc5}.act svg{width:19px}
+.opt,.prev{border:1px solid #c2cad7;background:#fff}.opt.active{color:white;border-color:var(--blue);background:var(--blue)}.opt:hover:not(.active),.prev:hover:not(:disabled){color:var(--blue);border-color:var(--blue)}
+.controls .opt{font-size:clamp(14px,1.9cqw,18px);min-height:41px}
+.why{min-height:2.25em;text-align:center;font-size:clamp(16px,2.15cqw,21px);line-height:1.62;padding:3px 0;text-wrap:balance;color:#283553}
+#why b{color:var(--blue)}details{border-top:1px solid var(--line);margin-top:12px;font-size:clamp(14px,1.7cqw,17px);color:#3d4c64;line-height:1.77}
+summary{font-weight:700;list-style:none;padding:11px 1px;display:flex;justify-content:space-between;align-items:center;color:#475670;gap:8px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font:400 22px var(--western)}details[open] summary:after{content:"−"}details p{padding-bottom:12px}#citation{font:13px/1.5 var(--western);text-align:left;direction:ltr;color:#525e71}
+.foot{gap:10px;border-top:1px solid var(--line);padding:15px 0 19px}.foot button{min-height:41px;padding:8px 16px;font-size:clamp(14px,1.8cqw,17px)}
+.go{background:var(--ink);color:white}.go:hover{background:#293f71}.foot svg{width:18px}.foot:lang(ar) svg{transform:rotate(180deg)}
+.foot span{font:600 12px/1.4 var(--western);color:#596781;text-align:center}
+#menu{padding:18px 0 24px}#menu h2{font-size:24px;margin-bottom:12px}#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#lessons button{background:white;display:flex;justify-content:flex-start;gap:12px;text-align:start;border:1px solid var(--line);padding:10px 12px;border-radius:12px;font-size:clamp(14px,1.86cqw,18px);line-height:1.45}
+#lessons button span{width:31px;height:31px;border-radius:50%;background:#e5ecff;display:grid;place-items:center;font:600 15px var(--western);color:var(--blue);flex-shrink:0}
+#lessons button small{display:block;font:400 12px/1.55 var(--western);color:#525e71}
+#lessons button.active,#lessons button:hover{border-color:var(--blue);background:#ecf1ff}
+#arrowHelp{margin-top:17px;font:500 13px var(--western);color:var(--muted)}
+@container(max-width:570px){
+.headings{gap:6px}.kicker{gap:6px;font-size:12px}
+#lessons{grid-template-columns:1fr}.logo{gap:4px}.navs{gap:6px}.capsule{padding:6px 9px;font-size:13px}.progress{gap:3px}.stage{padding:12px 10px 16px}#plot{width:100%;margin:5px auto}
+.numbers>div{flex-direction:column;gap:4px;text-align:center}.numbers span{font-size:13px}.numbers b{font-size:24px}
+.numbers{padding-top:12px}.foot span{font-size:10px;max-width:88px}.controls{margin-top:18px;gap:7px}.controls .opt{padding:9px 12px}.foot button{padding:8px 12px}.why{font-size:16px}
+}
+@container(max-width:375px){.navs svg{display:none}.logo{font-size:16px}.capsule{font-size:12px;padding:5px 7px}.kicker{font-size:11px}#buddy{width:52px}.foot span{display:none}.controls .opt{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.numbers b:lang(ar){font-family:var(--western),var(--ar)}
+#extra{padding:0 0 15px}#extra:empty{display:none}#extra svg{width:100%;max-width:520px;margin:auto;display:block}
+.worked{border-radius:12px;background:#e8edfc;color:#16358e;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;padding:10px;gap:10px;font-weight:bold}.worked bdi{font:600 16px var(--western);color:#142650}
+@container(min-width:600px){
+header{padding:12px 0}.headings{padding:9px 0 12px}#buddy{max-width:91px}
+.stage{padding-block:14px}.controls{margin:17px auto 8px}
+#plot{max-width:685px}.numbers{padding-top:10px}.numbers b{font-size:clamp(23px,3.6cqw,31px)}
+.why{min-height:0;padding:4px 0}details{margin-top:9px}
+summary{padding:8px 0}.foot{padding:11px 0 14px}
+}
+@media(max-height:800px) and (min-width:820px){
+#plot{max-width:595px}.headings{padding:5px 0 9px}#buddy{max-width:80px}.headings h1{font-size:32px}.stage{padding-block:11px}
+}
+
+#listen{min-height:31px;gap:7px;background:#2d4068;color:#fff;border-radius:20px;padding:5px 13px;font-size:14px}
+#listen.talking{background:#dffa61;color:#101931}
+.progress{direction:inherit;gap:12px}
+.progress button{height:43px;font-weight:600;font-size:clamp(14px,1.84cqw,18px);color:#56617a;white-space:nowrap}
+.progress button.current{color:var(--blue)}
+.progress button:before{position:absolute;bottom:-2px;height:4px}
+.headings{padding:18px 0 12px;gap:8px}.kicker{margin-bottom:4px;letter-spacing:0;font-weight:400}
+#buddy{max-width:82px}
+.why{font-weight:500;margin:16px auto 5px;padding:0 5px;line-height:1.68;min-height:0;font-size:clamp(17px,2.5cqw,23px);max-width:34em}
+.controls{margin:12px 0 20px}
+.controls button{font-size:clamp(16px,2.1cqw,20px);padding-inline:22px}
+.controls .act{min-width:180px}
+#actions .right{background:#dff6bb;border-color:#7ba83b;color:#244704}
+#actions .hint{background:#ffe9df;border-color:#efab7e;color:#8d3617}
+#step{display:flex;gap:7px;align-items:center}
+#step i{width:8px;height:8px;background:#d4d9e5;border-radius:10px}
+#step .now{width:22px;background:var(--blue)}
+#step .past{background:#95a7de}
+#steps b{border-radius:50%;width:23px;height:23px;display:grid;place-items:center;background:#e5e9f2;font:600 14px var(--western)}
+#steps .current b{background:#244cdb;color:white}
+#prev,#next{font-size:15px;min-height:39px;padding:8px 13px}
+.foot{padding:13px 0 15px}.numbers:empty{display:none}
+#next{color:#3e526b;background:none}
+#next:hover{color:#143bc6}
+#lessons button:lang(ar){line-height:1.7}
+#term{font-size:clamp(13px,1.7cqw,16px)}
+#listText{font-size:14px}
+#stage .row{gap:6px}.row #listen{margin-inline-start:auto;margin-inline-end:10px}
+@container(max-width:490px){#repeat span{display:none}.progress{gap:6px}.progress button{gap:4px;font-size:13px}#steps b{height:18px;width:18px;font-size:12px}.headings{padding-top:14px}
+#step{gap:4px}#step i{width:6px;height:6px}#step .now{width:13px}#next,#prev{font-size:13px;padding:6px 9px}
+#counter,.kicker i{display:none}#buddy{width:55px}.controls button{padding-inline:14px}#term{font-size:12px}.source{font-size:12px}#listText{font-size:12px}#listen{font-size:13px;padding:5px 9px}.row #listen{margin-inline-end:4px}.stage{padding:11px 12px 14px}
+#plot{margin:7px auto 0}.why{margin-top:14px}.capsule{font-size:12px;gap:5px}.navs{gap:6px}.why{font-size:16px}#question{font-size:21px}}
+@container(max-width:350px){#steps b{display:none}.progress button{font-size:12px}#listText{font-size:11px}#step{display:none}.navs #lang{min-width:35px;font-size:12px}}
+</style></head>
+<body>
+<div id="lab"><div class="shell">
+<header dir="ltr"><div class="logo"><svg viewBox="0 0 38 34"><path d="M2.5 10v14M10 6v22" stroke="#2349dc" stroke-width="4.5" stroke-linecap="round"/><path d="M17 4q0-4 4-2l15 12q4 3 0 6L21 32q-4 2-4-2Z" fill="#2349dc"/></svg><span>Playback <i>Start</i></span></div>
+<div class="navs"><button class="capsule" id="lang">EN</button><button class="capsule" id="list" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1h7v7H1ZM12 1h7v7h-7ZM1 12h7v7H1ZM12 12h7v7h-7Z"/></svg><span id="listText"></span></button></div></header>
+<div class="progress" id="steps"></div>
+<section id="menu" hidden><h2 id="menuHead"></h2><div id="lessons"></div><div dir="ltr" id="arrowHelp">CSCI322 &nbsp; / &nbsp; Team 28 &nbsp; / &nbsp; Nile University</div></section>
+<main id="show">
+<div class="headings"><div><div class="kicker"><span class="count" id="counter"></span><i></i><span id="term"></span></div><h1 id="question"></h1></div>
+<svg id="buddy" viewBox="0 0 118 86" aria-hidden="true">
+<g class="bob"><g stroke="#151f39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M37 61l-6 14m27-11 5 12" stroke-width="5"/><path d="M21 77h11m30 0h12" stroke-width="8"/>
+<path d="M89 25l19-9v41L89 47" fill="#ff734f"/><rect x="12" y="13" width="80" height="54" rx="14" fill="#151f39"/><rect x="8" y="9" width="80" height="54" rx="14" fill="#4165fa"/>
+<rect x="15" y="16" width="65" height="40" rx="10" fill="#141d36"/><circle cx="74" cy="11" r="5.5" fill="#ff7b50"/>
+<path d="M3 47l-3 7m96 11 6 8M11 4l-3-3M1 16l-5-1" stroke-width="2.8"/></g>
+<g class="eyes" fill="#e1ff64"><rect x="29" y="26" width="8" height="13" rx="4"/><rect x="58" y="26" width="8" height="13" rx="4"/></g><path d="M41 41q6 9 13 0" fill="none" stroke="#e1ff64" stroke-width="3" stroke-linecap="round"/></g></svg></div>
+<div class="stage" id="stage"><div class="paper"></div><div class="row"><span id="badge" class="source"></span><button id="listen" hidden><svg width="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l6 5V4L7 9zM16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span></span></button><button id="repeat"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg><span id="replayText"></span></button></div>
+<svg id="plot" role="img" viewBox="0 0 620 260"></svg><div id="metrics" class="numbers"></div></div>
+
+<div id="why" class="why" aria-live="polite"></div>
+<div id="actions" class="controls"></div><details id="details"><summary id="sum"></summary><p id="desc"></p><div id="extra"></div><p id="citation"></p></details>
+<div class="foot"><button id="prev" class="prev"></button><span id="step" dir="ltr"></span><button id="next" class="go"></button></div>
+</main>
+</div></div>
+<script>
+"use strict";
+const D={"x":[0.3977272727,0.3977272727,3.977272727,4.096590909,4.136363636,4.335227273,0.4375,4.414772727,4.454545455,4.454545455,44.58522727,4.534090909,4.653409091,4.693181818,4.732954545,47.32954545,0.4772727273,0.4772727273,0.4772727273,4.772727273,4.8125,4.892045455,4.892045455,5.011363636,5.090909091,5.130681818,0.5170454545,0.5170454545,0.5170454545,0.5170454545,5.25,5.25,5.409090909,5.409090909,5.448863636,5.448863636,0.5568181818,0.5568181818,0.5568181818,0.5568181818,0.5568181818,5.568181818,5.568181818,5.607954545,5.647727273,0.5965909091,0.5965909091,6.085227273,6.125,6.125,62.36363636,6.323863636,0.6363636364,6.363636364,6.363636364,6.403409091,6.443181818,6.443181818,6.522727273,6.642045455,6.681818182,6.721590909,0.6761363636,0.6761363636,6.801136364,6.880681818,7,7,7.119318182,7.318181818,7.517045455,0.7556818182,7.596590909,7.835227273,7.835227273,7.875,8.113636364,0.8352272727,0.8352272727,0.875,0.875,0.875,0.875,0.875,8.869318182,0.9147727273,9.386363636,0.9545454545,0.9545454545,9.545454545,0.9943181818,10.14204545,10.14204545,1.034090909,1.034090909,1.073863636,1.073863636,1.073863636,10.77840909,11.05681818,1.113636364,1.113636364,11.33522727,11.375,11.45454545,11.73295455,11.8125,1.193181818,1.232954545,1.232954545,1.272727273,13.36363636,1.352272727,13.64204545,1.392045455,1.431818182,1.471590909,1.471590909,1.471590909,1.471590909,1.471590909,15.19318182,1.551136364,1.551136364,1.670454545,1.670454545,1.670454545,1.670454545,1.670454545,1.710227273,17.46022727,1.789772727,18.13636364,1.829545455,1.869318182,1.869318182,1.869318182,1.909090909,1.909090909,19.32954545,19.76704545,1.988636364,1.988636364,1.988636364,1.988636364,20.00568182,2.028409091,21.19886364,2.227272727,2.386363636,2.386363636,2.426136364,2.426136364,2.465909091,2.505681818,2.585227273,2.585227273,2.585227273,2.704545455,2.744318182,2.823863636,2.823863636,2.823863636,2.863636364,2.903409091,2.943181818,2.982954545,3.022727273,3.022727273,3.022727273,3.022727273,3.022727273,3.0625,3.181818182,3.221590909,3.301136364,3.340909091,3.420454545,3.420454545,3.420454545,3.420454545,3.420454545,3.460227273,3.539772727,3.619318182,3.659090909,3.698863636,3.698863636,3.818181818,3.857954545,3.857954545,3.9375],"y":[1.33036738,1.421503777,1.620546981,4.794624225,2.244403373,3.996811876,2.204609751,2.641124549,0.4443284833,4.901745861,2.00197378,0.8276386229,3.464548041,1.248306307,4.20453995,1.003827788,0.5139706415,3.080917043,3.329213966,2.380389982,6.002557251,1.429496182,3.052543029,2.029434138,1.257230927,4.537020435,2.94375619,3.161293201,3.76963556,5.581181959,5.044364719,5.099191282,3.148496294,5.393371491,3.560528811,4.697776322,1.886765986,3.104004583,3.80012773,3.927963413,7.795605079,1.53307713,2.703039607,4.03597144,1.629920817,2.634761542,2.81531435,2.583552858,4.982297009,5.703868121,0.6835582169,2.393687646,1.275010859,2.139600771,5.57912475,2.490144164,1.156153854,4.702463408,4.117356135,1.793559116,2.574379672,3.632814327,2.346122641,5.145924786,1.626802365,2.303815848,4.15912078,5.491221082,1.158941761,1.367780827,1.162724939,0.5169614768,12.32753186,2.716744876,4.699790767,3.007895935,0.7782724823,1.550852719,4.962549627,1.244479374,11.65413903,2.456381678,2.812348183,6.062028229,2.715686614,0.795959192,4.849086872,0.4698577938,1.756093345,1.71604433,5.081575937,1.70089597,5.279137358,3.14207234,4.647267213,1.224312831,1.308347206,5.513698778,3.542937796,1.909783791,2.784171865,2.903448882,4.240084642,1.022020753,2.595997413,2.187952398,5.111743642,3.293581253,1.305656843,3.015332087,3.613334776,0.6291891618,2.630398586,1.758195379,7.018523055,1.130963578,1.667800984,1.703704552,2.909279805,4.184943287,4.346328895,7.815494518,2.631175617,4.658083664,0.9904261329,1.330265699,2.034409798,2.034847127,3.022816272,2.026719768,0.7181221517,0.7364305602,3.506537259,2.66970882,4.359059752,5.366602218,6.96625077,1.966734414,4.479010817,1.650144983,2.758402036,0.9057712553,2.591156127,2.615846224,4.070524991,5.978893564,6.284928287,1.444994807,1.957082092,3.115655054,3.683162032,1.158628481,4.075266535,2.955349921,1.471630377,0.9361458476,1.202800681,1.734041756,4.22403024,3.232275165,2.875949117,3.346086657,3.580273271,1.289247122,4.273073659,2.503052394,4.08092248,0.3123044405,0.3400884999,0.3458847481,2.104500872,4.201050154,6.2074757,7.98239021,1.04018802,2.231212902,4.162093152,0.6397818243,1.536623881,3.454328598,3.482042944,4.903551567,3.450659677,1.447995407,2.356951383,3.487915941,0.7861010032,2.881728733,3.500193165,4.873544269,5.028259853,6.999554606],"five":[1.244479374,2.456381678,2.812348183,6.062028229,11.65413903],"rho":-0.007111349271,"baseline":3.074790028,"errors":[2.120410917,2.133800501],"model":[3.205487193,-0.02595036529],"groups":[{"cost":384,"id":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"means":[[1.572335013,3.074790028,192]]},{"cost":257.9020482,"id":[0,0,1,1,1,1,0,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,0,0,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,0,1,1,1,1,1,0,0,0,0,0,0,0,1,0,1,0,0,1,0,1,1,0,0,0,0,0,1,1,0,0,1,1,1,1,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,1,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"means":[[0.1925992964,3.009937962,81],[2.579169185,3.122114508,111]]},{"cost":165.1182463,"id":[2,2,1,0,1,0,2,1,1,0,1,1,0,1,0,1,2,2,2,1,0,1,1,1,1,0,2,2,2,2,0,0,1,0,0,0,2,2,2,2,0,1,1,0,1,2,2,1,0,0,1,1,2,1,0,1,1,0,0,1,1,0,2,2,1,1,0,0,1,1,1,2,0,1,0,1,1,2,2,2,0,2,2,0,1,2,0,2,2,1,0,1,0,2,2,2,2,0,1,1,2,2,0,1,1,1,0,2,2,2,2,1,2,1,0,2,2,2,2,2,0,0,2,0,2,2,2,2,2,2,1,2,1,2,0,0,0,2,0,1,1,2,2,2,0,0,0,1,2,2,0,1,0,2,1,1,1,1,0,0,1,0,0,1,0,1,0,1,1,1,1,0,0,0,1,1,0,1,1,0,0,0,0,1,1,0,1,1,0,0,0,0],"means":[[1.883760035,5.066993592,64],[2.664123329,1.76742876,68],[0.002788232782,2.431448995,60]]},{"cost":130.2429334,"id":[0,0,3,2,3,2,0,3,3,2,3,3,2,3,2,3,0,0,0,3,2,3,2,3,3,2,0,0,0,1,2,2,2,2,2,2,0,0,0,0,1,3,3,2,3,0,0,3,2,2,3,3,0,3,2,3,3,2,2,3,3,2,0,1,3,3,2,2,3,3,3,0,1,3,2,3,3,0,1,0,1,0,0,1,3,0,2,0,0,3,1,3,2,0,1,0,0,1,2,3,0,0,2,3,3,3,2,0,0,0,0,3,0,3,1,0,0,0,0,2,2,2,0,2,0,0,0,0,0,0,3,0,3,0,2,1,1,0,2,3,3,0,0,0,2,2,1,3,0,2,2,3,2,2,3,3,3,3,2,2,2,2,2,3,2,3,2,3,3,3,3,2,1,1,3,3,2,3,3,2,2,2,2,3,3,2,3,2,2,2,2,1],"means":[[-0.0230069647,2.175359771,53],[0.507453168,6.799836903,17],[2.116292379,4.318387956,59],[2.692376786,1.661642868,63]]},{"cost":105.7262434,"id":[1,1,3,2,0,2,1,0,0,2,0,0,2,0,2,0,3,1,1,0,2,0,2,0,0,2,1,1,1,1,2,2,2,2,2,2,1,1,1,1,4,0,0,2,0,1,1,0,2,2,0,0,3,0,2,0,0,2,2,0,0,2,1,1,0,0,2,2,0,0,0,3,4,0,2,0,0,3,1,3,4,1,1,1,0,3,2,3,3,0,1,0,2,1,1,3,3,1,0,0,1,1,2,0,0,0,2,1,3,1,1,0,3,0,4,3,3,3,1,1,1,4,3,1,3,3,3,3,3,3,0,3,0,3,2,2,4,3,2,0,0,3,3,3,2,2,4,0,3,3,2,3,2,3,3,3,3,3,2,2,3,2,2,3,2,3,2,3,3,3,3,2,2,4,3,3,2,3,3,2,2,2,2,3,3,2,3,2,2,2,2,4],"means":[[3.163535466,1.848193597,45],[-0.3799327931,3.496173246,34],[2.155101228,4.393664624,53],[0.9091380524,1.58063609,51],[1.317837317,8.31604638,9]]},{"cost":87.03892267,"id":[2,2,4,5,4,5,2,4,4,5,3,4,5,4,5,3,2,2,2,4,5,4,5,4,4,5,2,2,2,1,5,5,5,5,5,5,2,2,2,2,1,3,3,5,3,2,2,3,5,5,3,3,2,3,5,3,3,5,5,3,3,5,2,1,3,3,5,5,3,3,3,2,0,3,5,3,3,2,1,2,0,2,2,1,3,2,5,2,2,3,1,3,5,2,1,2,2,1,3,3,2,2,5,3,3,3,5,2,2,2,2,3,2,3,1,4,4,4,2,1,1,5,4,1,4,4,4,4,4,4,3,4,3,4,1,1,1,4,1,3,3,4,4,4,1,5,1,3,4,4,5,4,5,4,4,4,4,4,5,4,4,5,5,4,5,4,5,4,4,4,4,5,1,1,4,4,5,4,4,5,5,5,5,4,4,5,4,4,5,5,5,1],"means":[[1.366353527,11.99083545,2],[0.4985358626,5.605405136,21],[-0.4093181153,2.313283579,36],[3.399537712,1.907398869,36],[1.431613381,1.732737924,50],[2.328889104,4.469851962,47]]}],"joins":[1,0,2,3],"nullModel":[1.262177448e-29,1.21169035e-27,5.755529164e-26,1.803399138e-24,4.192902996e-23,7.714941513e-22,1.170099463e-20,1.504413595e-19,1.673660125e-18,1.636467677e-17,1.423726879e-16,1.11309556e-15,7.884426884e-15,5.094552756e-14,3.020341991e-13,1.651120288e-12,8.35879646e-12,3.933551275e-11,1.726391949e-10,7.087293263e-10,2.728607906e-09,9.874961946e-09,3.3664643e-08,1.083123297e-07,3.294500027e-07,9.488160077e-07,2.59099756e-06,6.71740108e-06,1.655359552e-05,3.881532743e-05,8.668756458e-05,0.0001845606214,0.0003748887622,0.0007270569933,0.00134719384,0.00238645766,0.004043719924,0.006557383661,0.01018120095,0.0151412732,0.02157631432,0.02947008785,0.0385917817,0.04846409795,0.0583772089,0.06745810806,0.07479051111,0.07956437352,0.08122196464,0.07956437352,0.07479051111,0.06745810806,0.0583772089,0.04846409795,0.0385917817,0.02947008785,0.02157631432,0.0151412732,0.01018120095,0.006557383661,0.004043719924,0.00238645766,0.00134719384,0.0007270569933,0.0003748887622,0.0001845606214,8.668756458e-05,3.881532743e-05,1.655359552e-05,6.71740108e-06,2.59099756e-06,9.488160077e-07,3.294500027e-07,1.083123297e-07,3.3664643e-08,9.874961946e-09,2.728607906e-09,7.087293263e-10,1.726391949e-10,3.933551275e-11,8.35879646e-12,1.651120288e-12,3.020341991e-13,5.094552756e-14,7.884426884e-15,1.11309556e-15,1.423726879e-16,1.636467677e-17,1.673660125e-18,1.504413595e-19,1.170099463e-20,7.714941513e-22,4.192902996e-23,1.803399138e-24,5.755529164e-26,1.21169035e-27,1.262177448e-29],"p":0.002878610081,"averages":[[30,30],[30.2,30],[30.4,30],[30.6,30],[30.8,30],[31,30],[31.2,30],[31.4,30],[31.6,30],[31.8,30],[32,30],[32.2,30],[32.4,30],[32.6,30],[32.8,30],[33,30],[33.2,30],[33.4,30],[33.6,30],[33.8,30],[34,30],[34.2,30],[34.4,30],[34.6,30],[34.8,30],[35,30],[35.2,30],[35.4,30],[35.6,30],[35.8,30],[36,30],[36.2,30],[36.4,30],[36.6,30],[36.8,30],[37,30],[37.2,30],[37.4,30],[37.6,30],[37.8,30],[38,30],[38.2,30],[38.4,30],[38.6,30],[38.8,30],[39,30],[39.2,30],[39.4,30],[39.6,30],[39.8,30],[40,30],[40.2,30],[40.4,30],[40.6,30],[40.8,30],[41,30],[41.2,30],[41.4,30],[41.6,30],[41.8,30],[42,30],[42.2,30],[42.4,30],[42.6,30],[42.8,30],[43,30],[43.2,30],[43.4,30],[43.6,30],[43.8,30],[44,30],[44.2,30],[44.4,30],[44.6,30],[44.8,30],[45,30],[45.2,30],[45.4,30],[45.6,30],[45.8,30],[46,30],[46.2,30],[46.4,30],[46.6,30],[46.8,30],[47,30],[47.2,30],[47.4,30],[47.6,30],[47.8,30],[48,30],[48.2,30],[48.4,30],[48.6,30],[48.8,30],[49,30],[49.2,30],[49.4,30],[49.6,30],[49.8,30],[50,30],[50.2,30],[50.4,30],[50.6,30],[50.8,30],[51,30],[51.2,30],[51.4,30],[51.6,30],[51.8,30],[52,30],[52.2,30],[52.4,30],[52.6,30],[52.8,30],[53,30],[53.2,30],[53.4,30],[53.6,30],[53.8,30],[54,30],[54.2,30],[54.4,30],[54.6,30],[54.8,30],[55,30],[55.2,30],[55.4,30],[55.6,30],[55.8,30],[56,30],[56.2,30],[56.4,30],[56.6,30],[56.8,30],[57,30],[57.2,30],[57.4,30],[57.6,30],[57.8,30],[58,30],[58.2,30],[58.4,30],[58.6,30],[58.8,30],[59,30],[59.2,30],[59.4,30],[59.6,30],[59.8,30],[60,30],[60.2,30],[60.4,30],[60.6,30],[60.8,30],[61,30],[61.2,30],[61.4,30],[61.6,30],[61.8,30],[62,30],[62.2,30],[62.4,30],[62.6,30],[62.8,30],[63,30],[63.2,30],[63.4,30],[63.6,30],[63.8,30],[64,30],[64.2,30],[64.4,30],[64.6,30],[64.8,30],[65,30],[65.2,30],[65.4,30],[65.6,30],[65.8,30],[66,30],[66.2,30],[66.4,30],[66.6,30],[66.8,30],[67,30],[67.2,30],[67.4,30],[67.6,30],[67.8,30],[68,30],[68.2,30],[68.4,30],[68.6,30],[68.8,30],[69,30],[69.2,30],[69.4,30],[69.6,30],[69.8,30],[70,30],[70.2,30],[70.4,30],[70.6,30],[70.8,30],[71,30],[71.2,30],[71.4,30],[71.6,30],[71.8,30],[72,30],[72.2,30],[72.4,30],[72.6,30],[72.8,30],[73,30],[73.2,30],[73.4,30],[73.6,30],[73.8,30],[74,30],[74.2,30],[74.4,30],[74.6,30],[74.8,30],[75,30],[75.2,30],[75.4,30],[75.6,30],[75.8,30],[76,30],[76.2,30],[76.4,30],[76.6,30],[76.8,30],[77,30],[77.2,30],[77.4,30],[77.6,30],[77.8,30],[78,30],[78.2,30],[78.4,30],[78.6,30],[78.8,30],[79,30],[79.2,30],[79.4,30],[79.6,30],[79.8,30],[80,30],[80.2,30],[80.4,30],[80.6,30],[80.8,30],[81,30],[81.2,30],[81.4,30],[81.6,30],[81.8,30],[82,30],[82.2,30],[82.4,30],[82.6,30],[82.8,30],[83,30],[83.2,30],[83.4,30],[83.6,30],[83.8,30],[84,30],[84.2,30],[84.4,30],[84.6,30],[84.8,30],[85,30],[85.2,30],[85.4,30],[85.6,30],[85.8,30],[86,30],[86.2,30],[86.4,30],[86.6,30],[86.8,30],[87,30],[87.2,30],[87.4,30],[87.6,30],[87.8,30],[88,30],[88.2,30],[88.4,30],[88.6,30],[88.8,30],[89,30],[89.2,30],[89.4,30],[89.6,30],[89.8,30],[90,30],[90.2,30],[90.4,30],[90.6,30],[90.8,30],[91,30],[91.2,30],[91.4,30],[91.6,30],[91.8,30],[92,30],[92.2,30],[92.4,30],[92.6,30],[92.8,30],[93,30],[93.2,30],[93.4,30],[93.6,30],[93.8,30],[94,30],[94.2,30],[94.4,30],[94.6,30],[94.8,30],[95,30],[95.2,30],[95.4,30],[95.6,30],[95.8,30],[96,30],[96.2,30],[96.4,30],[96.6,30],[96.8,30],[97,30],[97.2,30],[97.4,30],[97.6,30],[97.8,30],[98,30],[98.2,30],[98.4,30],[98.6,30],[98.8,30],[99,30],[99.2,30],[99.4,30],[99.6,30],[99.8,30],[100,30]]};
+
+
+const $=id=>document.getElementById(id),plot=$('plot'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+let ar=true,ix=0,s=0,last=0,raf=0,timer=0,lesson,meta;
+const L=(a,b)=>ar?a:b,fmt=x=>Math.round(x).toLocaleString('en-US'),pad=x=>String(x).padStart(2,'0');
+const lime='#dffa61',ice='#9abbff',coral='#ff8065',white='#f8fbff',grey='#c3cee8',ink='#111b37',cyan='#5adad9',purple='#c4a0ff';
+const palette=[lime,coral,ice,cyan,purple,'#ffd262'];
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>.5-.5*Math.cos(Math.PI*clamp(x));
+const circle=(x,y,r,c,more='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${more}/>`;
+const rect=(x,y,w,h,c,r=0,more='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${c}" ${more}/>`;
+const line=(x,y,a,b,c='#394965',w=1,dash='')=>`<path d="M${x} ${y}L${a} ${b}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${dash||'none'}"/>`;
+const txt=(x,y,val,size=21,color=white,style='')=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-size:${size}px;fill:${color};font-family:${/[\u0600-\u06ff]/.test(val)?'var(--ar)':'var(--western)'};${style}" direction="${/[\u0600-\u06ff]/.test(val)?'rtl':'ltr'}">${val}</text>`;
+const path=(d,c,w=2,fill='none')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${fill}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const video=(x,y,scale,c=ice)=>`<g transform="translate(${x} ${y}) scale(${scale})">${rect(-27,-18,54,36,c,9)}${path('M-5 -8L8 0L-5 8Z',ink,2,ink)}</g>`;
+const spark=(x,y,r,c)=>`<g transform="translate(${x} ${y}) scale(${r/10})"><path fill="${c}" d="M0 -12Q0 0 11 0Q0 0 0 12Q0 0 -11 0Q0 0 0 -12Z"/></g>`;
+const arrow=(d=1)=>`<svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="${d===1?'':'translate(24 0) scale(-1 1)'}"/></svg>`;
+const btn=(n,label,kind='opt')=>`<button data-val="${n}" class="${kind} ${s===n&&kind==='opt'?'active':''}" ${kind==='opt'?`aria-pressed="${s===n}"`:''}>${label}</button>`;
+const swap=(a,b)=>btn(1-s,s?b:a,'act');
+const options=(names,offset=0)=>names.map((label,i)=>btn(i+offset,label)).join('');
+const tile=(name,val,c)=>`<div><span>${name}</span><b dir="ltr" style="color:${c}">${val}</b></div>`;
+const tiles=(a,b,c=lime,d=ice)=>tile(a[0],a[1],c)+tile(b[0],b[1],d);
+const hint=(a,b)=>L(a,b), pct=n=>n.toFixed(2)+'%';
+const teach=(term,arq,enq,source,section,detail,eng,ref)=>({term,question:L(arq,enq),source,section,desc:L(detail,eng),ref});
+function info(){return [
+teach("Mean & Median","فيديو واحد يغيّر المتوسط؟","Can one video move the average?",0,"Lecture 4",
+"اجمع المشاهدات واقسمها على ٥، ده المتوسط. رتّب الأرقام وخد اللي في النص، ده الوسيط. في دراستنا الحقيقية متوسط المشاهدات ٨٥٥ ألف تقريبًا والوسيط ٤٠ ألف بس.",
+"Add all five view counts and divide by five for the mean. Sort the values and take the middle one for the median. In the original study the mean was about 855,000 views and the median about 40,000.",
+"Demo · Original study comparison in distributions.csv"),
+teach("Sampling","درسنا كام قناة؟","How many channels did we study?",1,"Lecture 1",
+"بدأنا بقنوات عامة نشرت ١٠ فيديوهات على الأقل. كررنا المقارنة بعينة تانية مستقلة عشان نشوف لو النتيجة بتتكرر. القنوات دي مش كل يوتيوب.",
+"We studied selected public channels with at least ten uploads. We repeated the comparison in an independent sample. These channels do not represent all of YouTube.","Report pp. 4–5, 11 · Sampling"),
+teach("Engagement rate","٨ تفاعلات كتير ولا قليل؟","Are eight reactions a lot?",0,"Lab 1",
+"اجمع اللايكات والكومنتات، اقسم على المشاهدات، واضرب في ١٠٠. مثالنا فيه ٦ لايكات و٢ كومنت. بنعدّ تفاعلات، والشخص الواحد ممكن يتفاعل أكتر من مرة.",
+"Add likes and comments, divide by views and multiply by 100. Our example has six likes and two comments. A person can react more than once.","Demo · Report p. 5 · Measurement"),
+teach("Data cleaning","لو الرقم مش ظاهر، نكتب صفر؟","Does a missing count mean zero?",1,"Lecture 2 · Lab 3",
+"في العينة الأولى كان فيه ٣٤٨ فيديو ناقصهم اللايكات بس، و٥٤٤ ناقصهم الكومنتات بس، و٥ ناقصهم الاتنين. لو الرقم صفر فعلاً بنستخدمه.",
+"348 were missing only likes, 544 only comments and 5 both. We kept measured zeros. A missing reaction count made the combined rate unavailable.","Report p. 13 · Original sample"),
+teach("Data visualization","اللايكات والكومنتات زي بعض؟","Do likes and comments agree?",1,"Lab 5",
+"في كل قناة قارنا وسيط التفاعل لكل ١٠٠ مشاهدة للفيديوهات لحد ٥ دقايق واللي أطول. لكل مقياس استخدمنا الفيديوهات اللي الرقم بتاعها متاح. النقط للعدّ، مكان النقطة مش هوية قناة.",
+"For each channel we compared median rates per 100 views at the five-minute split, using all available counts for each measure. Dot positions represent totals, not individual identities.","Report p. 8 · Table 4 · Original sample"),
+teach("Video length","فيديو دقيقتين، قصير ولا طويل؟","Is a two-minute video short?",1,"Lecture 3 · Binning",
+"اللي مدته تساوي الحد أو أقل يتحسب قصير. التلات فيديوهات في الرسمة مثال. تحتها نتائج حقيقية لنفس الـ ٦١ قناة. فرق الوسيط كان −٠٫٤٤٤ نقطة عند دقيقة، و+٠٫٢٦٢ عند ٥. فترة الثقة عند ٥ دقايق شملت الصفر.",
+"The three clips illustrate the rule. At or below the cutoff counts as short. In the same 61 channels, the median gap changed from −0.444 to +0.262 percentage points. The five-minute 95% interval included zero.","Report p. 7 · Figure 3 · Fixed cohort"),
+teach("Correlation","نفس عدد الفيديوهات، نفس التفاعل؟","Same uploads, same engagement?",1,"Lab 2 · Correlation",
+"كل نقطة قناة. اليمين يعني فيديوهات أكتر في الأسبوع، وفوق يعني تفاعل أعلى. كل علامة على المحور الأفقي ضعف اللي قبلها. ارتباط الرُتب قريب من الصفر، وده ما يثبتش إن مفيش أي علاقة.",
+"Each dot is a channel. Right means more uploads per week. Higher means more engagement. The horizontal axis doubles at each tick. A near-zero rank correlation does not rule out a curved pattern.","Report p. 9 · channels.csv · Original sample"),
+teach("Linear regression","مين هيغلط أقل؟","Which prediction misses by less?",2,"Lecture 5 · Lab 7",
+"حسبنا المتوسط وخط الانحدار من ١٩٢ قناة، واختبرناهم على ١٠٤ قنوات تانية. الخط استخدم عدد الفيديوهات في الأسبوع بس. مقياس الخطأ بيحسب فرق التوقع عن الحقيقة وبيحسب الأخطاء الكبيرة بوزن أكبر. الأقل أحسن.",
+"We fit a constant mean and a simple line using 192 channels, then tested both on 104 other channels. The line uses weekly uploads only. Root mean squared error (RMSE) is measured in percentage points. Smaller is better.","Extra analysis · channels.csv + replication_channels.csv"),
+teach("K-means","مين شبه مين؟","Which channels look alike?",2,"Clustering · Lab 9",
+"كل لون مجموعة قنوات متشابهة في معدل النشر والتفاعل. وحّدنا مقياس المحورين بعد تحويل معدل النشر للوغاريتم. العلامة الكبيرة مركز المجموعة. الرقم اللي بنختاره تحدده التجربة، مش عدد أنواع القنوات الحقيقي.",
+"Groups use standardized log₂ weekly uploads and mean engagement. The large markers are centers. We kept the lowest within-group squared error from 100 starts per K. K is a choice, not a discovery of the true number of creator types.","Extra analysis · 192 channels · K-means"),
+teach("Hierarchical clustering","أنهي قناتين أقرب لبعض؟","Which channels are closest?",2,"Clustering · Lab 10",
+"دي نفس الخمس قنوات اللي نشروا ٢٢ فيديو. المرادي بنقارن التفاعل بس. بنربط أقرب نقطتين من مجموعتين مختلفتين كل مرة. ارتفاع الوصلة بيعبّر عن الفرق بينهم.",
+"These five channels each posted 22 videos. We use only their engagement rates. Single linkage joins the two groups with the closest pair each time. Branch height shows the gap.","Extra analysis · Five channels · Single linkage"),
+teach("Hypothesis testing","هل ٦٣ من ٩٦ نتيجة عادية؟","Is 63 out of 96 unusual?",1,"Sign test",
+"لو كل قناة مستقلة وفرصة فوز القصير ٥٠٪، احتمال نشوف ٦٣ فوز أو أكتر، أو ٣٣ أو أقل، حوالي ٠٫٢٩٪. بعد تصحيح هولم للمقارنات المتعددة بقت قيمة الاختبار ٠٫٠١٧ تقريبًا. دي مش نسبة إن الفرضية صح.",
+"Under independent 50/50 outcomes, the two-sided probability of at least 63 or at most 33 wins is about 0.29%. The Holm-adjusted p-value is about 0.017. This is not the probability that a hypothesis is true.","Report p. 7 · cutoffs.csv · All 96 eligible channels at five minutes"),
+teach("Study findings","لو دي قناتك، هتجرّب إيه؟","What would you try on your channel?",1,"Team 28 · Conclusion",
+"بنقارن وسيط الفرق بين القصير والطويل داخل القنوات المؤهلة لكل حد. عدد القنوات بيتغير مع الحد. إشارات الارتباط مش دليل على السببية. جرّب فيديوهات من نفس النوع وقارن تفاعلها بعد نفس المدة.",
+"We summarize within-channel median differences among channels eligible at each cutoff. The channels can change with the cutoff. Neither result proves causation. Test similar videos and compare them at the same age.","Report p. 18 · Original and independent follow-up")
+]}
+
+
+
+function intro(val){
+ const dot=val===0?0:1;
+ switch(ix){
+ case 0:return [swap(L('خلّي الفيديو الخامس ينتشر','Make video 5 go viral'),L('رجّع المشاهدات','Undo the spike')),
+ s?L('المتوسط زاد لـ <b>100</b>. الرقم اللي في النص فضِل <b>30</b>.','The mean jumped to <b>100</b>. The middle value stayed <b>30</b>.'):L('كل عمود فيديو. الأرقام فوقه هي المشاهدات.','One bar per video. The number above it is its view count.')];
+ case 1:return [swap(L('ضيف العيّنة التانية','Add the follow-up'),L('اعرض العيّنة الأولى','Original only')),s?L('كرّرنا الدراسة على <b>106</b> قنوات جديدة.','We repeated the study with <b>106</b> other channels.'):L('كل نقطة قناة من العيّنة الأولى.','Each dot is a channel in the original sample.')];
+ case 2:return [swap(L('ضاعف المشاهدات','Double the views'),L('ارجع لـ 100 مشاهدة','Back to 100 views')),s?L('التفاعلات ثابتة، لكن المعدّل قل للنص.','Same reactions. Half the rate.'):L('6 لايكات و2 كومنت على 100 مشاهدة.','6 likes and 2 comments on 100 views.')];
+ case 3:return [swap(L('افصل الداتا الناقصة','Separate missing counts'),L('اجمعهم تاني','Bring them back')),s?L('الـ <b>897</b> فيديو لسه محسوبين في النشر. التفاعل بتاعهم مش معروف.','All <b>897</b> still count as uploads. Their reaction rates are unknown.'):L('كل دول فيديوهات اتنشرت. هل نقدر نحسب التفاعل لكل واحد؟','These are all published videos. Can we measure every rate?')];
+ case 4:return [options([L('لايكات','Likes'),L('كومنتات','Comments')]),L('كل نقطة قناة. الملوّن هو عدد القنوات اللي القصير أعلى فيها عند حدّ 5 دقايق.','One dot per channel. Colored dots count wins for shorter videos at the five-minute cutoff.')];
+ case 5:return [options([L('الحدّ دقيقة','1 min cutoff'),L('الحدّ 5 دقايق','5 min cutoff')]),s?L('فيديو الدقيقتين بقى قصير. القصير اتقدّم، بس الفرق مش محسوم.','The two-minute clip is now short. The estimate favors short, with uncertainty.'):L('فيديو الدقيقتين هنا طويل. جرّب تغيّر الحدّ.','The two-minute clip counts as long. Try a different cutoff.')];
+ case 6:return [swap(L('ورّيني الـ 192 قناة','Show all 192 channels'),L('رجّع الخمس قنوات','Back to the five')),s?L('النشر أكتر ماكانش مرتبط بزيادة واضحة في التفاعل.','More uploads showed no clear link to higher engagement.'):L('كل واحدة من الخمس قنوات نشرت <b>22</b> فيديو. ارتفاع النقطة هو التفاعل.','All five posted <b>22</b> videos. Higher dots mean more engagement.')];
+ case 7:return [s?btn(0,L('جرّب تاني','Try again'),'act'):options([L('المتوسط','The average'),L('خطّ التوقّع','The line')],1),s?L((s===1?'توقّعك صح. ':'')+'المتوسط كسب بفارق صغير جدًا. الرقم الأقل يعني خطأ أقل.',(s===1?'You called it. ':'')+'The average won by a tiny margin. Lower error wins.'):L('هنختبر الاتنين على 104 قنوات جديدة. مين هيكسب؟','Which one will predict engagement better on 104 new channels?')];
+ case 8:return [options(['2','3','4','5','6']),L('اختار عدد المجموعات. كل لون بيجمع قنوات قريبة في النشر والتفاعل.','Choose a group count. Each color groups similar posting and engagement rates.')];
+ case 9:return [s===4?btn(0,L('ابدأ من جديد','Start again'),'act'):btn(s+1,L('اربط الأقرب','Join the closest'),'act'),s===0?L('تحت كل نقطة نسبة التفاعل. دوّر على أقرب رقمين.','Each dot has an engagement rate. Find the closest two.'):s===4?L('بدأنا بخمس قنوات، وكل وصلة قلّلت عدد المجموعات.','Five channels became one group, one merge at a time.'):L('كل خطوة بتوصل أقرب مجموعتين.','Each step joins the two closest groups.')];
+ case 10:return [swap(L('حطّ نتيجة الفريق','Mark our result'),L('شيل العلامة','Hide the mark')),s?L('القصير اتفوّق في <b>63</b> قناة. نتيجة بعيدة كده عن النص نادرة لو الفرص متساوية.','Shorter videos won in <b>63</b> channels. This far from half is rare under equal odds.'):L('لو الفرصة نص بنص في كل قناة، أغلب النتائج هتكون حوالين <b>48</b>.','With equal odds in each channel, most results should land near <b>48</b>.')];
+ case 11:return [options([L('حدّ دقيقة','1 minute'),L('حدّ 5 دقايق','5 minutes'),L('معدّل النشر','Frequency')]),[L('في العيّنتين، الفيديوهات لحدّ دقيقة كان تفاعلها أقل.','In both samples, videos up to one minute had lower engagement.'),L('عند 5 دقايق الاتجاه اتقلب. مفيش طول مثالي لكل القنوات.','The result reversed at five minutes. No universal best length.'),L('جرّب جدولين على قناتك وقارن بعد نفس المدة.','Test two schedules on your channel. Compare at the same video age.')][s]];
+ }
+}
+function frame(t,entry){
+ const z=lerp(last,s,t),enter=entry?t:1;
+ let g='',m='',h=0;
+ if(ix===0){
+  let v=Math.round(50+350*z),stats=D.averages[v-50],top=v+15;
+  const Y=n=>220-172*n/top;
+  let a=[10,20,30,40,v];
+  for(let i=0;i<5;i++){
+   const x=78+116*i,H=(220-Y(a[i]))*(entry?ease((t-.06*i)/.76):1),y=220-H,c=i===4?coral:i===2?lime:ice;
+   g+=rect(x-33,y+6,66,H,'#060f27',8)+rect(x-33,y,66,H,c,8);
+   if(H>20)g+=path(`M${x-6} ${y+H/2-8}l13 8-13 8Z`,ink,1.8,ink);
+   g+=txt(x,y-12,fmt(a[i]),26,c,'paint-order:stroke;stroke:#111b37;stroke-width:7;')+txt(x,250,'0'+(i+1),17,grey);
+  }
+  g+=line(24,220,595,220,'#7181a3');
+  if(z>.1)g=line(24,Y(stats[0]),580,Y(stats[0]),coral,2.3,'6 8')+circle(24,Y(stats[0]),5,coral)+g;
+  if(z>.5)g+=spark(485,44,14*(z-.5)*2,lime)+spark(590,75,18*(z-.5)*2,white)+spark(580,25,8,coral);
+  m=tiles([L('المتوسط','Mean'),+stats[0].toFixed(1)],[L('الوسيط','Median'),30],coral,lime);
+ }
+ if(ix===1){
+  const n=194+Math.round(106*z),count=24388+Math.round(25988*z);
+  for(let i=0;i<n;i++){
+   const added=i>=194,j=added?i-194:i;
+   let x=lerp(132,42,z)+(j%16)*23,y=42+Math.floor(j/16)*16;
+   if(added){x=435+(j%8)*20;y=29+Math.floor(j/8)*15}
+   let v=entry?ease((t-i/850)/.65):1;
+   g+=circle(lerp(310,x,v),lerp(130,y,v),6*v,added?coral:ice);
+  }
+  if(z>.8)g+=line(407,16,407,242,'#788db9',1,'4 7');
+  m=tiles([L('قنوات','Channels'),n],[L('فيديوهات','Videos'),fmt(count)],ice,white);
+ }
+ if(ix===2){
+  const views=Math.round(100+100*z),rx=(x,j)=>x+20*(j%10);
+  for(let i=0;i<views;i++){
+   let x=rx(lerp(220,67,z)+(i>=100?305:0),i%100),y=40+20*Math.floor(i%100/10);
+   g+=circle(x,y,6.9*enter,i<6?coral:i<8?lime:'#526894');
+  }
+  if(z>.5)g+=txt(309,141,'+',38,grey);
+  m=tiles([L('تفاعلات ÷ مشاهدات','Reactions / views'),'8 / '+views],[L('لكل 100 مشاهدة','Per 100 views'),+(800/views).toFixed(2)],white,lime);
+ }
+ if(ix===3){
+  const missing=Math.round(897*z);
+  g+=txt(310,46,L('فيديوهات العيّنة الأولى','Original uploads'),24,grey)+txt(310,103,'24,388',55,white);
+  let left=520*(24388-missing)/24388;
+  g+=rect(37,127,520*enter,36,'#26355d',8)+rect(37,127,left*enter,36,ice,6);
+  if(z>.02){
+   g+=rect(37+left+24*z,127,(520-left),36,coral,4)+path('M571 173V211H487',coral,2)+txt(441,219,fmt(missing),29,coral);
+   g+=txt(167,219,fmt(24388-missing),29,ice)+path('M68 173V211H100',ice,2);
+  }else g+=txt(310,220,L('هل كل الأرقام موجودة؟','Every count available?'),23,lime);
+  m=s?tiles([L('تفاعل معروف','Rate known'),'23,491'],[L('بيانات ناقصة','Missing counts'),'897'],ice,coral):tiles([L('عدد الفيديوهات','Total uploads'),'24,388'],[L('تفاعل معروف','Rate known'),'?'],ice,coral);
+ }
+ if(ix===4){
+  const won=Math.round(lerp(69,18,z)),fill=s?lime:coral;
+  for(let i=0;i<96;i++){
+   let x=62+i%16*33,y=43+Math.floor(i/16)*35;
+   const q=entry?ease((t-i/220)/.55):1;
+   g+=circle(x,y,q*11,i<won?fill:'#42577f');
+   if(i<won)g+=path(`M${x-3*q} ${y-4*q}l${7*q} ${4*q}l${-7*q} ${4*q}Z`,ink,1,ink)
+  }
+  m=tiles([L('القصير أعلى','Shorter led'),won+' / 96'],[L('نسبة القنوات','Share of channels'),Math.round(won/96*100)+'%'],fill,white);
+ }
+ if(ix===5){
+  g+=rect(10,43,289,190,'#203968',18)+rect(320,43,290,190,'#3d3150',18);
+  g+=txt(154,83,L('قصير','Short'),25,ice)+txt(462,83,L('طويل','Long'),25,coral);
+  const card=(x,y,name,c)=>video(x,y,1.45,c)+txt(x,y+56,name,22,white);
+  g+=card(lerp(151,85,z),147,'0:45',ice)+card(lerp(532,465,z),147,'7:00',coral)+card(lerp(394,222,z),147-90*Math.sin(Math.PI*z),'2:00',lime);
+  m=tiles([L('القصير كسب','Shorter led'),Math.round(18+19*z)+' / 61'],[L('الطويل أعلى','Longer led'),Math.round(43-19*z)+' / 61'],ice,coral);
+ }
+ if(ix>5)return later(t,entry,z);
+ return [g,m]
+}
+
+
+
+const X=v=>57+(v+1.5)*72.5,Y=v=>207-v*14.3;
+function axes(){
+ let g='';
+ [0,5,10].forEach(m=>g+=line(54,Y(m),602,Y(m),'#35456b',1.6)+txt(26,Y(m)+6,m+'%',17,grey));
+ [.5,1,2,4,8,16,32,64].forEach(n=>g+=txt(X(Math.log2(n)),231,n,17,grey));
+ return g+txt(310,255,L('فيديوهات في الأسبوع','Videos per week'),17,grey)
+}
+function later(t,entry,z){
+ let m='',g='',enter=entry?t:1;
+ if(ix===6){
+  if(z>0)g+=`<g opacity="${z}">${axes()}</g>`;
+  if(z<1)g+=`<g opacity="${1-z}">${line(32,219,592,219,'#597098',1)}</g>`;
+  const a=X(Math.log2(.875));
+  if(z>.5)g+=line(a,15,a,207,coral,2,'4 6');
+  for(let j=0;j<D.x.length;j++){
+   if(D.x[j]!==.875&&z>0)g+=circle(X(Math.log2(D.x[j])),Y(D.y[j]),4.55*z,ice,'opacity=".78"');
+  }
+  D.five.forEach((y,i)=>{
+   const xx=lerp(78+115*i,a,z),yy=lerp(215-y*13.4*enter,Y(y),z);
+   if(z<1)g+=line(xx,216,xx,yy,'#486aa8',7*(1-z))+`<g opacity="${1-z}">${txt(xx,yy-23,pct(y),21,white)}${txt(xx,250,'ABCDE'[i],19,grey)}</g>`;
+   g+=circle(xx,yy,11-5*z,coral,'stroke="#17203b" stroke-width="2"');
+  });
+  m=s?tiles([L('قناة','Channels'),'192'],[L('الارتباط','Rank correlation'),D.rho.toFixed(3)],ice,lime):tiles([L('قنوات','Channels'),5],[L('فيديو لكل قناة','Uploads each'),22],coral,ice);
+ }else if(ix===7){
+  const reveal=s!==0,prog=reveal?t:0;
+  if(reveal)for(let i=0;i<2;i++){
+   const yy=66+128*i,c=i?ice:lime;
+   g+=txt(142,yy-8,i?L('خط التوقّع','Fitted line'):L('المتوسط','Average'),25,c);
+   g+=rect(42,yy+11,536,30,'#334668',8);
+   if(reveal){
+    let f=D.errors[i]*prog;
+    g+=rect(42,yy+11,536*f/2.5,30,c,8)+txt(518,yy-7,f.toFixed(3),29,c);
+   }else g+=txt(520,yy-6,'?',32,white);
+  }
+  if(!reveal){
+   const end=enter*10,sy=x=>208-(x-2.9)*450;
+   g+=txt(300,28,L('التفاعل المتوقّع','Predicted engagement'),22,grey);
+   for(let p of [2.9,3,3.1,3.2]){
+    g+=line(95,sy(p),542,sy(p),'#32456d')+txt(53,sy(p)+5,p.toFixed(1)+'%',18,grey);
+   }
+   g+=line(95,sy(D.baseline),95+44.7*end,sy(D.baseline),lime,6)+line(95,sy(D.model[0]),95+44.7*end,sy(D.model[0]+D.model[1]*end),ice,6);
+   g+=txt(95,237,'0',20,white)+txt(542,237,'10',20,white)+txt(318,241,L('فيديوهات في الأسبوع','Videos per week'),20,grey);
+  }
+  m=reveal?tiles([L('خطأ المتوسط','Mean error'),D.errors[0].toFixed(3)],[L('خطأ الخط','Line error'),D.errors[1].toFixed(3)],lime,ice):tiles([L('توقّع ثابت','Fixed guess'),L('متوسط','Mean')],[L('حسب النشر','Uses uploads'),L('خط','Line')],lime,ice);
+ }else if(ix===8){
+  const k=s+2,G=D.groups[k-1];g+=axes();
+  let pos=G.means.map(a=>[X(a[0]),Y(a[1])]);
+  for(let i=0;i<192;i++){
+   const cx=X(Math.log2(D.x[i])),cy=Y(D.y[i]),b=G.id[i],p=pos[b];
+   if(t<1)g+=`<g opacity="${.32*Math.sin(t*Math.PI)}">${line(cx,cy,p[0],p[1],palette[b],1.4)}</g>`;
+   g+=circle(cx,cy,4+Math.sin(t*Math.PI)*2,palette[b],'opacity=".91"');
+  }
+  pos.forEach(([a,b],i)=>g+=circle(a,b,12,ink,`stroke="${palette[i]}" stroke-width="3"`)+txt(a,b+6,i+1,17,white));
+  m=tiles([L('مجموعات','Groups'),k],[L('قنوات','Channels'),192]);
+ }else if(ix===9){
+  const xs=[65,188,310,432,555],G=xs.map((v,i)=>({x:v,y:185,i,j:i}));
+  let bs='';
+  D.joins.slice(0,s).forEach((j,i)=>{
+   const at=G.findIndex(n=>n.j===j),a=G[at],b=G[at+1],cy=182-(D.five[j+1]-D.five[j])*29;
+   const active=i===s-1,op=active?t:1,c=active?lime:ice;
+   let yy=lerp(Math.min(a.y,b.y),cy,op);
+   bs+=path(`M${a.x} ${a.y}V${yy}H${b.x}V${b.y}`,c,4);
+   if(active)bs+=circle((a.x+b.x)/2,yy,6,c);
+   G.splice(at,2,{x:(a.x+b.x)/2,y:yy,i:a.i,j:b.j});
+  });
+  g+=bs;
+  D.five.forEach((v,i)=>{let c=palette[G.findIndex(a=>a.i<=i&&a.j>=i)];g+=circle(xs[i],185,17,c)+txt(xs[i],192,'ABCDE'[i],19,ink)+txt(xs[i],235,pct(v),21,white)});
+  if(!s)g+=txt(310,91,L('مين أقرب اتنين؟','Find the nearest pair'),32,lime)+path('M187 151V134H310V151',ice,2);
+  else if(s<4)g+=txt(310,42,L('بنربط حسب فرق التفاعل','Joining by engagement gap'),21,grey);
+  m=tiles([L('قنوات','Channels'),5],[L('مجموعات','Groups'),5-s],white,lime);
+ }else if(ix===10){
+  const Xn=i=>310+(i-48)*10;
+  for(let i=20;i<=76;i++){
+   const v=175*D.nullModel[i]/D.nullModel[48]*(entry?t:1),c=s&&(i>=63||i<=33)?coral:ice;
+   g+=rect(Xn(i)-4,216-v,8,Math.max(v,1),c,2);
+  }
+  g+=line(35,216,585,216,'#7588b2');
+  [24,36,48,60,72].forEach(i=>g+=txt(Xn(i),243,i,19,grey));
+  const x=Xn(48+15*z);
+  g+=line(x,48,x,213,lime,2.5,'4 5')+rect(x-31,4,62,37,lime,10)+txt(x,31,Math.round(48+15*z),25,ink);
+  m=tiles([L('المتوقّع','Expected'),'48 / 96'],[L('الفوز الفعلي','Observed wins'),s?'63 / 96':'?'],ice,lime);
+ }else{
+  const values=[[-.503,-.313],[.438,.355],[-.007,-.077]];
+  g+=txt(149,33,s===2?L('علاقة عكسية','Negative'):L('الطويل أعلى','Longer leads'),21,coral)+txt(471,33,s===2?L('علاقة طردية','Positive'):L('القصير أعلى','Shorter leads'),21,ice)+line(310,55,310,239,grey,2,'4 5');
+  const vv=values[s];
+  for(let i=0;i<2;i++){
+   const y=100+i*97,f=vv[i],v=lerp(values[last][i]/(last===2?1:.61),f/(s===2?1:.61),t)*(entry?t:1);
+   g+=line(55,y,565,y,'#354368',9)+line(310,y,310+250*v,y,v<0?coral:ice,10)+circle(310+250*v,y,11,v<0?coral:ice,'stroke="#101b36" stroke-width="2"');
+   g+=txt(310,y+36,i?L('العيّنة التانية','Follow-up'):L('العيّنة الأولى','Original'),18,grey);
+  }
+  const sign=f=>(f<0?'−':'+')+Math.abs(f).toFixed(3);
+  m=tiles([L('الأولى','Original'),sign(vv[0])],[L('التانية','Follow-up'),sign(vv[1])],white,lime);
+ }
+ return [g,m]
+}
+
+
+
+const route=[2,5,6],order=[2,5,6,11,0,1,3,4,7,8,9,10];
+let step=0,answer=-1,talk=null,speechText='',chosenVoice,full=false;
+const guided=()=>route.includes(ix);
+function icon(x,y,type,scale=1){
+ const d=type?path('M-20 -14Q-20 -19 -14 -19H14Q20 -19 20 -13V7Q20 13 14 13H1L-10 22V13H-14Q-20 13 -20 8Z',ice,1,ice)+[-9,0,9].map(a=>circle(a,-3,2.45,ink)).join(''):path('M0 19C-9 12 -22 3 -22 -7C-22 -21 -7 -24 0 -13C7 -24 22 -21 22 -7C22 3 9 12 0 19Z',coral,1,coral);
+ return `<g transform="translate(${x} ${y}) scale(${scale})">${d}</g>`;
+}
+const bubble=(x,y,text,fill)=>rect(x-57,y-25,114,50,fill,14)+txt(x,y+10,text,29,ink);
+const group=(opacity,g)=>`<g opacity="${clamp(opacity)}">${g}</g>`;
+function storyFrame(t){
+ let g='',m='';
+ if(ix===2){
+  if(step<2){
+   let f=step?t:0;
+   const count=step===1;
+   g+=txt(310,40,L('الفيديو اتشاف 100 مرة','100 views'),31,white);
+   const dots=[0,1,2,3,4,5,6,7].map((n)=>{
+     const j=n%4,idx=n%6,second=n>5;
+     const x0=second?95+68*(n-6):328+(idx%3)*86;
+     const y0=second?126:95+61*Math.floor(n/3);
+     const rot=step?f:ease((t-.035*n)/.68);
+     return icon(lerp(x0,129+n*52,f),lerp(y0,113,f)-Math.sin(f*Math.PI)*(8+j*4),second,.94*(step?1:.46+.54*rot));
+   }).join('');
+   g+=group(1-f,line(236,73,236,189,'#617291',2,'5 7')+txt(414,229,L('6 لايكات','6 likes'),32,coral)+txt(130,229,L('2 كومنت','2 comments'),32,ice)+txt(236,135,'+',38,white));
+   g+=dots;
+   if(count)g+=group(f,txt(310,202,'6 + 2 = 8',44,lime)+txt(310,244,L('تفاعلات','reactions'),25,white));
+  }else if(step===2||step===3){
+   const a=step===2?t:1;
+   g+=txt(310,37,L('نفس الـ 8 تفاعلات مع 200 مشاهدة','8 reactions across 200 views'),29,white);
+   for(let j=0;j<2;j++){
+    const x=lerp(310,j?460:160,a);
+    g+=group(a,rect(x-135,70,270,164,j?'#223758':'#233c53',16)+txt(x,112,L('100 مشاهدة','100 views'),26,white)+txt(x,211,L('4 تفاعلات','4 reactions'),26,lime));
+   }
+   for(let i=0;i<8;i++){
+    const target=(i<4?160:460)-82.5+i%4*55;
+    g+=icon(lerp(128+52*i,target,a),lerp(110,153,a)-21*Math.sin(Math.PI*a),i>=6,.84);
+   }
+  }else{
+   g+=txt(310,37,L('تجربة جديدة','Your turn'),24,grey);
+   g+=txt(310,88,L('12 تفاعل على 200 مشاهدة','12 reactions on 200 views'),35,white);
+   for(let j=0;j<2;j++){
+    let x=j?460:160;
+    g+=rect(x-135,110,270,136,'#25365c',14)+txt(x,150,L('100 مشاهدة','100 views'),25,ice);
+    if(answer<0)g+=txt(x,219,'?',49,lime);
+    else for(let i=0;i<6;i++)g+=circle(x-95+i*38,197,13*t,lime);
+   }
+  }
+ }
+ if(ix===5){
+  if(step<2){
+   const boundary=step===0?1:lerp(1,5,t),b=69+boundary*78,spot=69+2*78;
+   const isShort=boundary>=2;
+   g+=rect(69,131,b-69,18,ice,8)+rect(b,131,555-b,18,coral,8);
+   for(let i=0;i<=6;i++)g+=txt(69+i*78,182,i,21,white);
+   g+=txt(310,229,L('المدة بالدقايق','Minutes'),25,grey);
+   g+=line(b,36,b,152,lime,3,'6 7')+rect(b-43,6,86,42,lime,9)+txt(b,36,Math.round(boundary)+':00',25,ink);
+   g+=line(spot,97,spot,130,white,3)+circle(spot,139,8,white)+rect(spot-55,61,110,48,isShort?ice:coral,10)+txt(spot,95,'2:00',29,ink);
+   g+=txt(433,101,isShort?L('قصير','Short'):L('طويل','Long'),34,isShort?ice:coral);
+  }else if(step<4){
+   const n=step===2?18:Math.round(lerp(18,37,t));
+   g+=txt(310,34,L('نفس الـ 61 قناة','Same 61 channels'),26,white);
+   g+=txt(310,89,L('القصير أعلى في','Shorter videos led in'),26,ice);
+   g+=txt(310,157,n+' / 61',64,ice);
+   for(let j=0;j<61;j++)g+=rect(37+j*9,184,6.5,26,j<n?ice:'#576783',2);
+   g+=txt(310,245,step===2?L('الحدّ دقيقة','1-minute cutoff'):L('الحدّ 5 دقايق','5-minute cutoff'),25,white);
+  } else {
+   g+=txt(310,47,L('إحنا اخترنا حدّ 5 دقايق','Our cutoff is 5 minutes'),29,lime);
+   g+=video(310,133,2.75,answer<0?white:ice)+txt(310,239,'3:00',36,white);
+  }
+ }
+ if(ix===6){
+  if(step<2){
+   const pair=[D.five[0],D.five[4]];
+   for(let j=0;j<2;j++){
+    const x=j?460:160,clr=j?ice:coral;
+    g+=rect(x-136,10,272,239,'#203152',20)+txt(x,55,j?L('قناة ب','Channel B'):L('قناة أ','Channel A'),29,clr);
+    for(let i=0;i<22;i++){
+     const xx=x-108+21.6*(i%11),yy=83+23*Math.floor(i/11);
+     g+=video(xx,yy,.32*ease((t-i/48)/.5)*(step?0:1)+(step?.32:0),clr)
+    }
+    g+=txt(x,148,L('22 فيديو','22 videos'),26,white);
+    if(step===1)g+=txt(x,212,(pair[j]*t).toFixed(2)+'%',39,clr);
+    else g+=txt(x,213,L('التفاعل؟','Reactions?'),25,grey)
+   }
+  } else if(step<4){
+   g+=axes();
+   g+=txt(305,21,L('معدل التفاعل','Engagement rate'),22,white);
+   D.x.forEach((v,i)=>{
+    const x=X(Math.log2(v)),y=Y(D.y[i]),c=v===.875?coral:ice;
+    g+=circle(x,y,(v===.875?6:4.3)*ease((t-i/390)/.49),c,'opacity=".86"');
+   });
+  }else{
+   g+=txt(310,53,L('قناتين نشروا نفس العدد','Two channels. Same upload count.'),26,white);
+   g+=video(152,123,1.65,coral)+video(468,123,1.65,ice)+txt(310,132,'22 = 22',39,lime);
+   g+=txt(310,221,'1.24%  ≠  11.65%',37,white);
+  }
+ }
+ return [g,m]
+}
+
+
+function finalBoard(t){
+ const entries=ar?['بنقارن على كل 100 مشاهدة','تعريف «قصير» بيغيّر النتيجة','نشر أكتر مش ضمان لتفاعل أعلى']:['Compare per 100 views','The length cutoff matters','More posts offer no guarantee'];
+ let g='';
+ entries.forEach((v,i)=>{
+ const x=ar?561:59,y=48+82*i,w=ar?264:350;
+ const c=[coral,ice,lime][i];
+ g+=group(ease((t-.17*i)/.58),rect(8,y-36,604,72,'#23365e',15)+circle(x,y,23,c)+txt(x,y+9,i+1,26,ink)+txt(w,y+9,v,ar?26:25,white))
+ });
+ return [g,'']
+}
+
+
+
+function mini(){
+ let flow={
+  2:[
+   ['يعني إيه تفاعل؟','What counts as a reaction?','كل قلب لايك، وكل فقاعة كومنت. الاتنين بنحسبهم تفاعلات.','Each heart is a like. Each bubble is a comment. We count both as reactions.','نجمعهم سوا','Add them up'],
+   ['جمعنا اللايكات والكومنتات','Add the likes and comments','الفيديو اتشاف 100 مرة. يبقى عندنا 8 تفاعلات لكل 100 مشاهدة.','With 100 views, that’s 8 reactions per 100 views.','زوّد المشاهدات لـ 200','Double the views'],
+   ['المشاهدات اتضاعفت. والتفاعل؟','Twice the views. Same reactions.','دلوقتي عندنا مجموعتين من 100 مشاهدة. نقسّم الـ 8 تفاعلات على 2.','We now have two groups of 100 views. Divide the same 8 reactions by two.','يعني إيه النتيجة؟','What does that tell us?'],
+   ['المعدّل نزل من 8 لـ 4','The rate dropped from 8 to 4','عدد التفاعلات فضل 8. اللي قلّ هو نصيب كل 100 مشاهدة في المتوسط.','We still have 8 reactions in total. On average, each 100 views now gets 4.','أجرّب بنفسي','Let me try'],
+   ['كام تفاعل لكل 100 مشاهدة؟','How many per 100 views?','لو عندنا 12 تفاعل على 200 مشاهدة، هنقسّم الـ 12 على مجموعتين.','We have 12 reactions and two groups of 100 views.','6 تفاعلات','6 reactions','12 تفاعل','12 reactions',0,'12 على 2 يساوي 6 تفاعلات لكل 100 مشاهدة.','Divide 12 by 2. That’s 6 reactions per 100 views.']
+  ],
+  5:[
+   ['فيديو دقيقتين، قصير ولا طويل؟','Is a two-minute video short?','اعتبرنا أي فيديو لحدّ دقيقة قصير. الدقيقتين أكتر من دقيقة، فالفيديو ده طويل.','Say anything up to one minute is short. Our two-minute clip counts as long.','حرّك الحدّ لـ 5 دقايق','Move the cutoff to 5 minutes'],
+   ['نفس الفيديو بقى قصير','Now it counts as short','الفيديو لسه دقيقتين. إحنا بس غيّرنا معنى كلمة «قصير».','It’s still two minutes long. Only our definition of short changed.','نشوف قنوات الفريق','See the team’s data'],
+   ['مين تفاعله أعلى عند حدّ الدقيقة؟','Which length led at one minute?','كل شرطة قناة. الأزرق معناه إن القصير جاب تفاعل أعلى. ده حصل في 18 قناة من 61.','Each mark is a channel. Shorter videos led in the 18 blue ones out of 61.','جرّب نفس القنوات عند 5 دقايق','Try five minutes'],
+   ['الأزرق زاد من 18 لـ 37','Blue grew from 18 to 37','القنوات هي هي. اللي اتغيّر هو تقسيم الفيديوهات، فمينفعش نختار طول مثالي للكل.','Same channels, different groups of videos. We can’t name a best length for everyone.','أجرّب بنفسي','Let me try'],
+   ['فيديو 3 دقايق نسمّيه إيه؟','Where does a three-minute clip go?','هنحسب أي فيديو لحدّ 5 دقايق قصير.','We count videos up to five minutes as short.','طويل','Long','قصير','Short',1,'3 دقايق أقل من 5، يبقى الفيديو قصير في المقارنة دي.','Three is below five. It counts as short in this comparison.']
+  ],
+  6:[
+   ['نفس عدد الفيديوهات، نفس التفاعل؟','Same uploads, same engagement?','اخترنا قناتين حقيقيتين من العيّنة. كل واحدة نشرت 22 فيديو في نفس الفترة.','Here are two real channels. Each posted 22 videos over the same period.','قارن التفاعل','Compare their rates'],
+   ['نفس العدد، وفرق كبير','Same count, different rates','لكل 100 مشاهدة، قناة أ جابت حوالي تفاعل واحد، وقناة ب حوالي 12 في المتوسط.','Per 100 views, A averaged about 1 reaction and B about 12.','شوف باقي القنوات','Show the full sample'],
+   ['كل نقطة بتمثّل قناة','Each dot is one channel','كل ما تروح يمين، عدد الفيديوهات بيزيد. كل ما تطلع فوق، التفاعل بيعلى.','Right means more uploads per week. Up means more reactions per 100 views.','إيه اللي لاحظناه؟','What did we find?'],
+   ['النقط مش طالعة لفوق بانتظام','The dots don’t steadily climb','في الـ 192 قناة، اللي نشر أكتر ماكانش بالضرورة تفاعله أعلى.','Across 192 channels, posting more often didn’t reliably go with a higher rate.','أجرّب بنفسي','Let me try'],
+   ['هل النشر أكتر يضمن تفاعل أعلى؟','Does more posting guarantee a higher rate?','افتكر القناتين اللي نشروا نفس العدد.','Remember how far apart those two channels were.','أيوه، أكيد','Yes, always','مفيش ضمان','No guarantee',1,'عدد الفيديوهات لوحده مش كفاية عشان نتوقّع التفاعل.','Upload count alone was a poor predictor of the rate.']
+  ]
+ };
+ return flow[ix][step]
+}
+function scoreText(){
+ const row=mini();if(answer<0)return L(row[2],row[3]);
+ return (answer===row[8]?L('صح! ','Correct! '):L('نراجعها سوا. ','Let’s check. '))+L(row[9],row[10])
+}
+function shortAnswers(){
+ const row=mini();
+ if(step===4&&answer<0)return `<button class="opt" data-choice="0">${L(row[4],row[5])}</button><button class="opt" data-choice="1">${L(row[6],row[7])}</button>`;
+ let label=step<4?L(row[4],row[5]):ix===2?L('نجرّب طول الفيديو','Try video length'):ix===5?L('نجرّب عدد الفيديوهات','Try posting frequency'):L('شوف الخلاصة','See the takeaway');
+ return `<button class="act" data-advance>${label}</button>`
+}
+function coach(){
+ const text={
+  0:s?['فيديو واحد وصل لـ 400 مشاهدة. شدّ المتوسط من 30 لـ 100، بس الفيديو اللي في النص لسه 30.','One video jumped to 400 views. It pulled the mean to 100, while the middle video stayed at 30.']:['دول 5 فيديوهات مترتّبين بالمشاهدات. المتوسط هو المجموع على 5، والوسيط هو الرقم اللي في النص.','Five videos sorted by views. The mean is the total divided by five. The median is the middle number.'],
+  1:s?['ضفنا 106 قنوات جديدة عشان نختبر هل نفس النتيجة هتتكرر.','106 more channels let us check if the findings repeat.']:['صعب ندرس كل يوتيوب. اخترنا 194 قناة ندرسها. كل نقطة قناة.','We can’t study every YouTube channel. We started with a sample of 194, one dot each.'],
+  3:s?['الـ 897 لسه فيديوهات منشورة. بنعدّهم في النشر، بس مش عارفين تفاعلهم.','897 uploads still count as posts. We don’t know their full engagement rates.']:['لو عدد اللايكات مش ظاهر، ممكن يكون فيه لايكات. عشان كده منكتبش صفر.','Hidden likes could be any number. We can’t assume zero.'],
+  4:s?['هنا بنعدّ الكومنتات. القصير اتفوّق في 18 قناة بس.','Counting comments, shorter videos led in just 18 channels.']:['كل نقطة قناة. عند حدّ 5 دقايق، القصير كسب لايكات أكتر لكل 100 مشاهدة في 69 قناة.','Each dot is a channel. At five minutes, short videos led for likes per view in 69 channels.'],
+  7:s?['الخطأ الأقل أحسن. المتوسط الثابت غِلط أقل بشوية صغيرة من خطّ التوقّع.','Smaller error wins. Guessing the same average just edged out the line.']:['الأخضر بيتوقّع نفس الرقم لكل قناة. الأزرق بيغيّر توقّعه حسب عدد الفيديوهات. مين هيغلط أقل؟','Green always predicts one average. Blue adjusts for upload count. Which will miss by less?'],
+  8:['كل لون بيجمع قنوات شبه بعض في النشر والتفاعل. غيّر عدد المجموعات وشوف الألوان.','Each color groups similar channels. Change the group count and watch the colors.'],
+  9:s?['كل وصلة بتضمّ أقرب مجموعتين لبعض. شوف عدد المجموعات قلّ إزاي.','Each line joins the closest groups. Notice the group count drop.']:['بص على ب و ج، النسبتين قريبين من بعض، عشان كده هنوصلهم الأول.','B and C have the closest engagement rates. We’ll join them first.'],
+  10:s?['القصير اتفوّق في 63 قناة. لو الفرص متساوية، صعب نشوف فرق بالحجم ده بالصدفة.','Short videos led in 63 channels. A gap this big would be rare under equal odds.']:['تخيّل كل قناة زي رمية عملة. من 96 رمية، الطبيعي نشوف حوالي 48 وش. دي الأعمدة الطويلة في النص.','Imagine 96 coin flips. Around 48 heads is common. That’s why the middle bars are tall.'],
+  11:[['في العيّنتين، اللي لحدّ دقيقة تفاعله أقل. جرّب 5 دقايق.','Videos up to a minute had a lower rate in both samples. Try five minutes.'],['عند 5 دقايق، الاتجاه اتعكس. الإجابة بتعتمد على تعريف «قصير».','At five minutes it flipped. The answer depends on how we define short.'],['الرقمين قريبين من الصفر. النشر أكتر ماكانش مرتبط بزيادة واضحة في التفاعل.','Both numbers sit near zero. We found no clear link between posting more and higher rates.']][s]
+ };
+ return L(...text[ix])
+}
+
+
+
+const menuNames=()=>ar?['المتوسط والوسيط','اختيار العيّنة','حساب التفاعل','الداتا الناقصة','اللايكات والكومنتات','تقسيم الفيديوهات','العلاقة بين رقمين','اختبار التوقّعات','تجميع القنوات','شجرة المجموعات','الفرق والصدفة','نتائج الفريق']:['Mean and median','Choosing a sample','Count reactions','Missing counts','Likes vs comments','Classify videos','Look for a link','Test a prediction','Group similar channels','Build a tree','Chance vs evidence','Team findings'];
+function run(entry=false,jump=false){
+ cancelAnimationFrame(raf);clearTimeout(timer);
+ const a=performance.now(),speed=guided()?950:ix===8?1100:ix===9?850:760;
+ function loop(time){
+  const q=motion.matches||jump?1:clamp((time-a)/speed),[g,m]=ix===11&&!full?finalBoard(ease(q)):guided()?storyFrame(ease(q)):frame(ease(q),entry);
+  plot.innerHTML=g;if($('metrics').innerHTML!==m)$('metrics').innerHTML=m;
+  if(q<1)raf=requestAnimationFrame(loop);
+ }
+ loop(a);
+ if(!jump&&!motion.matches)timer=setTimeout(()=>{cancelAnimationFrame(raf);loop(a+speed+1)},speed+60);
+}
+function menu(open){
+ $('menu').hidden=!open;$('show').hidden=open;
+ $('list').setAttribute('aria-expanded',String(open));$('listText').textContent=open?L('رجوع','Close'):L('كل الدروس','All lessons');
+}
+const area=$('lab'),eyes=document.querySelector('.eyes'),paper=document.querySelector('.paper');
+area.onpointermove=e=>{
+ if(motion.matches||e.pointerType!=='mouse')return;
+ const r=area.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+ eyes.style.translate=(dx*8)+'px '+(dy*5)+'px';
+ paper.style.transform='translate('+(-dx*12)+'px,'+(-dy*12)+'px)';
+};
+area.onpointerleave=()=>{eyes.style.translate='0 0';paper.style.transform='none'};
+
+function extra(){
+ const box=v=>`<div class="worked">${v}</div>`;
+ const art=g=>`<svg viewBox="0 0 490 204" role="img">${g}</svg>`;
+ const formula=f=>box('<bdi dir="ltr">'+f+'</bdi>');
+ if(ix===0)return box(`<bdi dir="ltr">(10 + 20 + 30 + 40 + ${s?400:50}) ÷ 5 = ${s?100:30}</bdi><bdi dir="ltr">10 · 20 · <strong style="color:#204cdb">30</strong> · 40 · ${s?400:50}</bdi>`);
+ if(ix===1)return formula(s?'194 + 106 = 300':'194 → 24,388 '+L('فيديو','videos'));
+ if(ix===2)return formula('(6 + 2) ÷ '+(s?200:100)+' × 100 = '+(s?4:8));
+ if(ix===3)return formula('24,388 − 897 = 23,491');
+ if(ix===4)return formula(s?'18 ÷ 96 ≈ 19%':'69 ÷ 96 ≈ 72%');
+ if(ix===5)return formula(s?'95% CI   [−0.008, +0.526] pp':'95% CI   [−0.842, −0.120] pp');
+ if(ix===6){
+  const bins=[0,0,0,0,0,0,0];D.y.forEach(y=>bins[Math.floor(y/2)]++);
+  let g='';bins.forEach((n,i)=>{
+   const h=n*128/Math.max(...bins);
+   g+=rect(18+65*i,164-h,62,h,'#274cde',4)+txt(49+65*i,153-h,n,19,ink)+txt(49+65*i,188,i*2+'–'+(i*2+2),16,ink)
+  });
+  return '<center>'+L('عدد القنوات حسب نسبة التفاعل','Channels per engagement band (%)')+'</center>'+art(g);
+ }
+ if(ix===7)return formula('3.2055 − 0.02595 × '+L('فيديوهات في الأسبوع','uploads/week'));
+ if(ix===8){
+  let g='',prev;
+  D.groups.forEach((a,i)=>{
+   let x=40+i*81,y=168-a.cost*.34;
+   if(prev)g+=line(prev[0],prev[1],x,y,'#809af0',3);
+   prev=[x,y];g+=circle(x,y,i===s+1?9:6,i===s+1?'#d64322':'#264cd3')+txt(x,y-14,Math.round(a.cost),17,ink)+txt(x,189,i+1,19,ink)
+  });
+  return '<center>'+L('كل ما نزود المجموعات، التشتت جواها بيقل.','Within-group spread drops as K increases.')+'</center>'+art(g)+'<center dir="ltr">Elbow plot · K vs SSE</center>';
+ }
+ if(ix===9)return formula('2.81 − 2.46 ≈ 0.35 pp');
+ if(ix===10)return formula('63 + 33 = 96');
+ return '';
+}
+
+
+
+const TTS=window.speechSynthesis;
+function voice(){
+ const voices=TTS?.getVoices?.().filter(x=>x.localService&&x.lang.toLowerCase().startsWith(ar?'ar':'en'))||[];
+ chosenVoice=voices.find(x=>x.lang.toLowerCase()===(ar?'ar-eg':'en-us'))||voices[0];
+ $('listen').hidden=!chosenVoice||typeof SpeechSynthesisUtterance==='undefined';
+}
+function silence(){
+ if(talk){talk=null;TTS.cancel()}
+ $('listen').classList.remove('talking');$('listen').querySelector('span').textContent=L('اسمع','Listen');
+}
+function readAloud(){
+ if(talk){silence();return}
+ voice();if(!chosenVoice)return;
+ const title=$('question').textContent,paragraph=$('why').textContent;
+ let words=title+' . '+paragraph;
+ if(ar&&ix===2&&step===0)words='يعني إيه تفاعل؟ كل قلب لايك، وكل فقاعة كومنت. عندنا هنا ست لايكات واتنين كومنت. يلا نجمعهم سوا.';
+ if(ar&&ix===2&&step===1)words='ست لايكات، زائد اتنين كومنت، يساووا تمانية تفاعلات. والفيديو اتشاف ميت مرة.';
+ if(ar&&ix===2&&step===2)words='طب لو المشاهدات بقت ميتين؟ الميتين فيهم مرتين مية. نقسم التمانية على اتنين، يطلع أربعة تفاعلات لكل ميت مشاهدة.';
+ if(ix===11&&!full)words=L('إحنا بنقارن التفاعل لكل ميت مشاهدة. لما غيّرنا تعريف الفيديو القصير، النتيجة اتغيّرت. والنشر أكتر، مِش ضمان لتفاعل أعلى.','We compared reactions per hundred views. The result changed when we changed the length cutoff. Posting more often did not guarantee more reactions.');
+ const u=new SpeechSynthesisUtterance(words);u.lang=chosenVoice.lang;u.voice=chosenVoice;u.rate=.92;u.pitch=1;
+ talk=u;u.onend=()=>{if(talk===u)silence()};
+ u.onerror=()=>{if(talk===u){silence();$('listen').hidden=true}};
+ $('listen').classList.add('talking');$('listen').querySelector('span').textContent=L('وقّف','Stop');TTS.speak(u);
+}
+$('listen').onclick=readAloud;
+if(TTS)TTS.addEventListener?.('voiceschanged',voice);
+function showStep(quick=false){
+ silence();voice();
+ const guidedNow=guided(),row=guidedNow?mini():null;
+ const tutorial=ix===2||(ix===5&&(step<2||step===4));
+ const src=tutorial?0:lesson.source;
+ $('question').textContent=guidedNow?L(row[0],row[1]):lesson.question;
+ $('badge').className='source '+['','actual','extra'][src];
+ $('badge').textContent=[L('مثال للتوضيح','Example'),L('من مشروعكم','From the study'),L('تجربة ببياناتكم','Extra analysis')][src];
+ $('actions').innerHTML=guidedNow?shortAnswers():intro(s)[0];
+ $('why').innerHTML=guidedNow?scoreText():coach();
+ if(ix===11&&!full){
+ $('question').textContent=L('إيه اللي اتعلّمناه؟','What did we learn?');
+ $('why').textContent=L('لو دي قناتك، جرّب فيديوهين عن نفس الموضوع وقارن تفاعلهم بعد نفس المدة.','Try two videos on the same topic and compare their rates at the same age.');
+ $('actions').innerHTML='<button class="act" data-lessons>'+L('أجرّب باقي دروس الكورس','Explore course lessons')+'</button><button class="opt" data-numbers>'+L('شوف أرقام الدراسة','See study numbers')+'</button>';
+ }
+ plot.setAttribute('aria-label',$('question').textContent+' '+$('why').textContent);
+ $('details').open=false;$('details').hidden=guidedNow||(ix===11&&!full);
+ $('desc').textContent=lesson.desc;
+ $('extra').innerHTML=guidedNow?'':extra();
+ if(ix===11)$('desc').innerHTML+='<br>'+L('الأرقام هنا '+(s===2?'معاملات ارتباط.':'فرق التفاعل بالنقط المئوية، القصير ناقص الطويل.'),s===2?'Values are rank correlations.':'Values are percentage point gaps, short minus long.');
+ $('prev').disabled=ix===2&&step===0;
+ $('step').innerHTML=guidedNow?[0,1,2,3,4].map((v)=>`<i class="${step===v?'now':step>v?'past':''}"></i>`).join(''):'CSCI322 · TEAM 28';
+ $('next').innerHTML=ix===11?L('تجارب الكورس','More lessons')+arrow():ix===10?L('نبدأ تاني','Restart')+arrow():L('الموضوع التالي','Next topic')+arrow();
+ $('next').hidden=(guidedNow&&step===4&&answer!==-1)||(ix===11&&!full);
+ run(!guidedNow&&s===0,quick)
+}
+function launch(i=2,keep=false,stay=false){
+ if(!keep){full=false;step=0;answer=-1;s=0;last=0}
+ ix=i;const p=route.indexOf(ix);
+ meta=info();lesson=meta[ix];const names=menuNames();
+ document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';$('lab').lang=ar?'ar':'en';$('lab').dir=ar?'rtl':'ltr';
+ $('lang').textContent=ar?'EN':'عربي';$('counter').textContent=guided()?L('CSCI322','CSCI322'):lesson.section;
+ $('term').textContent=lesson.term;
+ $('replayText').textContent=L('عيد الحركة','Replay');
+ $('sum').textContent=L('افهم الحساب','See the math');$('citation').textContent=lesson.section+' / '+lesson.ref;
+ $('prev').innerHTML=arrow(-1)+L('ارجع','Back');
+ const tabs=ar?['التفاعل','طول الفيديو','عدد الفيديوهات']:['Reactions','Length','Frequency'];
+ $('steps').innerHTML=route.map((id,j)=>`<button data-page="${id}" class="${p===j?'current':''}" ${id===ix?'aria-current="step"':''}><b>${j+1}</b>${tabs[j]}</button>`).join('');
+ $('lessons').innerHTML=order.map((id,j)=>`<button data-page="${id}" class="${id===ix?'active':''}"><span>${pad(j+1)}</span><div>${names[id]}<small dir="ltr">${meta[id].term}</small></div></button>`).join('');
+ $('menuHead').textContent=L('اختار اللي تحب تفهمه','Choose a topic');
+ menu(stay);showStep(keep);
+}
+function hop(d=1){launch(order[(order.indexOf(ix)+d+order.length)%order.length])}
+function advance(){
+ if(step<4){step++;answer=-1;showStep()}else if(answer!==-1)hop()
+}
+function back(){
+ if(ix===11&&full){full=false;showStep();return}
+ if(guided()&&step===4&&answer!==-1){answer=-1;showStep()}
+ else if(guided()&&step>0){step--;answer=-1;showStep()}
+ else if(ix!==2)hop(-1)
+}
+$('lang').onclick=()=>{ar=!ar;launch(ix,true,!$('menu').hidden)};
+$('list').onclick=()=>{silence();menu($('menu').hidden)};
+$('prev').onclick=back;
+$('next').onclick=()=>{silence();ix===11?menu(true):hop()};
+$('repeat').onclick=()=>run(true);
+$('lab').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if('page' in d)launch(+d.page);
+ else if('numbers' in d){full=true;showStep()}
+ else if('lessons' in d){silence();menu(true);$('list').focus();return}
+ else if('advance' in d)advance();
+ else if('choice' in d){answer=+d.choice;showStep()}
+ else if('val' in d){last=s;s=+d.val;showStep()}
+ else return;
+ if(e.detail===0)$('actions').querySelector('button')?.focus({preventScroll:true});
+});
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){silence();menu(false)}
+ if(e.altKey||e.ctrlKey||e.metaKey||!$('menu').hidden||!e.key.startsWith('Arrow'))return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();if((e.key==='ArrowRight')===ar)back();else guided()?advance():hop()
+ }
+});
+launch();
+
+
+</script></body></html>
+
